@@ -7,10 +7,15 @@
 ## 01～02 民間整理站（不是政府官方）
 
 ### 01 Taiwan Data API — SolobuildTW 🔑
-- 網站：https://api.solobuildtw.com （首頁 ✅；網站署名 Harvey 一人團隊）
+- API：https://api.solobuildtw.com ✅（根路徑回 JSON，列出全部 72 個端點與是否需要金鑰）
+- 方案／申請金鑰：https://solobuildtw.github.io/pricing/ ✅；文件：https://solobuildtw.github.io/api/ ✅
+- 網站 https://solobuildtw.com 署名一人團隊
 - 內容：政府公開資料包成同一套 API，精選 25 個、完整目錄 72 個：股票、天氣、空品、匯率、實價登錄、地震、公司、藥局。
 - 金鑰：要；免費方案一天 20～50 次，看方案。環境變數 `SOLOBUILD_API_KEY`。
-- 呼叫方式／路徑：❓ 依其網站文件，不要猜路徑。部分接口標「維護中」，上線前對照原始機關。
+- 路徑格式 `/api/v1/<名稱>`，例：`/api/v1/stock`（上市股價）、`/api/v1/exchange`（台銀匯率）、`/api/v1/weather`、`/api/v1/aqi`、
+  `/api/v1/institutional`（三大法人）、`/api/v1/usage?key=...`（用量查詢）；`/api/v1/health` 免金鑰。
+  完整清單：`curl https://api.solobuildtw.com/`。金鑰傳法依文件（用量查詢用 `?key=`）。資料快取約 1 小時。
+- 部分接口標「維護中」，上線前對照原始機關。
 
 ### 02 g0v 台灣公司資料 ✅ 免金鑰
 - 作者 Ronny Wang；資料來自經濟部、財政部。
@@ -45,7 +50,7 @@
 ## 05～07 交通・天氣・環境（三個都要先註冊）
 
 ### 05 TDX 運輸資料流通服務（交通部）🔑
-- 網站 https://tdx.transportdata.tw ；內容：公車到站、台鐵、高鐵、捷運、YouBike 等公共自行車即時資料。
+- 網站 https://tdx.transportdata.tw ；註冊 https://tdx.transportdata.tw/register ；內容：公車到站、台鐵、高鐵、捷運、YouBike 等公共自行車即時資料。
 - 金鑰：註冊會員拿 Client Id 和 Client Secret。環境變數 `TDX_CLIENT_ID`、`TDX_CLIENT_SECRET`。
 - 取 Token（OIDC client_credentials）：`POST https://tdx.transportdata.tw/auth/realms/TDXConnect/protocol/openid-connect/token`
   form：`grant_type=client_credentials&client_id=..&client_secret=..` → `access_token`（Token 存起來重複用）
@@ -54,13 +59,13 @@
 - 限制：不登入一個 IP 一天 20 次；帶 Token 一個 IP 每分鐘最多 20 次。其他路徑以 TDX Swagger 為準。
 
 ### 06 氣象資料開放平臺（中央氣象署）🔑
-- 網站 https://opendata.cwa.gov.tw ；內容：鄉鎮天氣預報、36 小時預報、紫外線、地震、颱風、日出日沒、潮汐。
+- 網站 https://opendata.cwa.gov.tw ；登入後取授權碼 https://opendata.cwa.gov.tw/user/authkey ；內容：鄉鎮天氣預報、36 小時預報、紫外線、地震、颱風、日出日沒、潮汐。
 - 金鑰：加入會員拿授權碼，沒帶會被擋。環境變數 `CWA_API_KEY`。
 - 呼叫：`GET https://opendata.cwa.gov.tw/api/v1/rest/datastore/{資料代碼}?Authorization=<KEY>&format=JSON`
   例：`F-C0032-001`（一般天氣預報－今明 36 小時，無金鑰實測 401 🔑）。其他資料代碼查網站「資料清單」。
 
 ### 07 環境資料開放平臺（環境部）🔑
-- 網站 https://data.moenv.gov.tw ；內容：空氣品質與預報、PM2.5、水質、資源回收量。
+- 網站 https://data.moenv.gov.tw ；會員登入／註冊 https://data.moenv.gov.tw/login ；內容：空氣品質與預報、PM2.5、水質、資源回收量。
 - 金鑰：註冊會員拿 API 金鑰。環境變數 `MOENV_API_KEY`。
 - 呼叫：`GET https://data.moenv.gov.tw/api/v2/{資料代碼}?api_key=<KEY>&format=json&limit=1000&offset=0`
   例：`aqx_p_432`（空氣品質指標 AQI；無金鑰實測回「api_key 不存在。」🔑）。
