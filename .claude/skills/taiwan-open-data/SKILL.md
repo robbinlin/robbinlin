@@ -30,6 +30,8 @@ description: 台灣公開 API／開放資料黃頁（15 個來源）。依使用
 | 上市櫃公司日成交、基本資料、財報 | 13 證交所 TWSE、14 櫃買 TPEx | 免金鑰 |
 | 菜價、果價批發行情 | 15 農業部 | 免金鑰 |
 | 上班日、連假 | 03 辦公日曆表（data.gov.tw #14718） | 下載檔 |
+| 運動、健康（規律運動、場館、肥胖、吸菸、死因） | 見 sources.md「延伸主題」 | 下載檔 |
+| 人口（縣市、鄉鎮區、村里、年齡） | 戶政司 ODRP014 | 免金鑰 |
 | 以上都沒有 | 03 政府資料開放平臺搜尋、04 六都平臺 | 下載檔 |
 | 想用一套 API 包多種資料 | 01 SolobuildTW（民間，要金鑰） | 要金鑰 |
 
@@ -56,6 +58,7 @@ description: 台灣公開 API／開放資料黃頁（15 個來源）。依使用
 S=.claude/skills/taiwan-open-data/scripts/tw_opendata.py
 python3 $S search "藥局" --limit 10            # 搜 data.gov.tw
 python3 $S dataset 39284                      # 看資料集的下載網址、欄位
+python3 $S fetch 24375 -o data/raw/sport      # 直接下載 data.gov.tw 資料集（--index N 選檔、--all 全部）
 python3 $S get twse-daily -o data/raw/twse    # 預設來源（list 看全部）
 python3 $S get company --id 22099131
 python3 $S get town --lon 121.5654 --lat 25.0330
@@ -74,6 +77,12 @@ python3 $S list                               # 列出所有預設來源
     不是空值＝營業中；篩「營業中」要用 `日期 >= 今天`。縣市可取 `地址` 前 3 字。
   - 實價登錄篩住宅：`建物型態` 含「住宅大樓|華廈|公寓」；`單價元平方公尺` 轉數字後取中位數較穩健。
   - 觀光署為 zip 內的 JSON。
+  - **編碼**：國健署（hpa.gov.tw）部分 CSV 是 **Big5**，utf-8 讀出亂碼就改 `encoding="big5"`。
+  - **縣市代碼**：運動場館等資料的縣市欄是 5 碼代碼（63000 臺北市、64000 高雄市、65000 新北市、66000 臺中市、
+    67000 臺南市、68000 桃園市、10002 宜蘭…），可用戶政人口 API 的 `district_code` 前 5 碼對照。
+  - **算「每人／每萬人」要人口**：戶政司村里人口 `https://www.ris.gov.tw/rs-opendata/api/v1/datastore/ODRP014/{民國年月}?page=N`
+    （免金鑰，每頁 2000 筆，約 4 頁；含總人口與單一年齡性別），加總到縣市或鄉鎮區。
+  - **調查資料先做合理性檢查**：例如縣市值都低於「整體」就代表那一年資料有問題，要在報告中註明。
 - join 前統一鍵：統編補足 8 碼、「台／臺」統一、縣市＋鄉鎮區合併成一欄。
 - 產出：關鍵數字、表格、必要時圖表；說明資料時間點與限制（下載檔不是即時的）。
 

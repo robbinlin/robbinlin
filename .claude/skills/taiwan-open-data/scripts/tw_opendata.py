@@ -5,6 +5,7 @@
   tw_opendata.py list
   tw_opendata.py search "關鍵字" [--limit N]
   tw_opendata.py dataset <datasetId>
+  tw_opendata.py fetch <datasetId> [-o DIR] [--index N | --all]
   tw_opendata.py get <preset> [-o DIR] [--id 統編] [--lon X --lat Y] [--code 資料代碼] [--path API路徑] [--top N]
   tw_opendata.py download <URL> [-o DIR] [--name 檔名]
 
@@ -114,7 +115,8 @@ def download_dataset(ds_id, outdir, index=0, fmt=None):
     ext = (r.get("resourceFormat") or "dat").lower()
     ext = {"壓縮檔": "zip"}.get(ext, ext)
     base = url.split("?")[0].rstrip("/").split("/")[-1]
-    name = base if ("." in base and "&" not in base and len(base) < 80) else f"ds{ds_id}_{index}.{ext}"
+    known = (".csv", ".json", ".xml", ".zip", ".xlsx", ".xls", ".ods", ".kml", ".pdf", ".txt", ".geojson")
+    name = base if (base.lower().endswith(known) and "&" not in base and len(base) < 80) else f"ds{ds_id}_{index}.{ext}"
     print(f"來源：{d['title']}（data.gov.tw #{ds_id}）")
     raw, _ = http(url)
     return save(raw, outdir, name)
@@ -281,6 +283,14 @@ def cmd_get(a):
         return save(raw, out, f"tdx_{a.path.strip('/').replace('/', '_')}_{today}.json")
 
 
+def cmd_fetch(a):
+    d = dataset_meta(a.id)
+    n = len(d["distribution"])
+    idxs = range(n) if a.all else [a.index if a.index is not None else n - 1]
+    for i in idxs:
+        download_dataset(a.id, a.out, index=i)
+
+
 def cmd_download(a):
     raw, _ = http(a.url, timeout=300)
     name = a.name or a.url.rstrip("/").split("/")[-1].split("?")[0] or "download.dat"
@@ -298,6 +308,10 @@ def main():
     s.add_argument("--id"); s.add_argument("--lon", type=float); s.add_argument("--lat", type=float)
     s.add_argument("--code"); s.add_argument("--path"); s.add_argument("--top", type=int)
     s.set_defaults(fn=cmd_get)
+    s = sp.add_parser("fetch", help="下載 data.gov.tw 資料集（預設最後一個檔案）")
+    s.add_argument("id"); s.add_argument("-o", "--out", default="data/raw")
+    s.add_argument("--index", type=int, help="第幾個檔案（0 起算，見 dataset 指令）"); s.add_argument("--all", action="store_true")
+    s.set_defaults(fn=cmd_fetch)
     s = sp.add_parser("download"); s.add_argument("url"); s.add_argument("-o", "--out", default="data/raw"); s.add_argument("--name")
     s.set_defaults(fn=cmd_download)
     a = ap.parse_args()
