@@ -263,7 +263,7 @@ def cmd_get(a):
         while True:
             raw, _ = http(f"https://data.moenv.gov.tw/api/v2/{code}?api_key={key}&format=json&limit={lim}&offset={off}")
             j = json.loads(raw)
-            batch = j.get("records", j if isinstance(j, list) else [])
+            batch = j if isinstance(j, list) else j.get("records", [])
             rows += batch
             if len(batch) < lim or (a.top and len(rows) >= a.top):
                 break
