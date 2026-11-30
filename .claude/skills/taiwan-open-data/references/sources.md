@@ -50,7 +50,7 @@
 ## 05～07 交通・天氣・環境（三個都要先註冊）
 
 ### 05 TDX 運輸資料流通服務（交通部）🔑
-- 網站 https://tdx.transportdata.tw ；註冊 https://tdx.transportdata.tw/register ；內容：公車到站、台鐵、高鐵、捷運、YouBike 等公共自行車即時資料。
+- 網站 https://tdx.transportdata.tw ；註冊 https://tdx.transportdata.tw/register ；金鑰在 會員中心 › 資料服務 › 資料存取金鑰 https://tdx.transportdata.tw/user/dataservice/key ；內容：公車到站、台鐵、高鐵、捷運、YouBike 等公共自行車即時資料。
 - 金鑰：註冊會員拿 Client Id 和 Client Secret。環境變數 `TDX_CLIENT_ID`、`TDX_CLIENT_SECRET`。
 - 取 Token（OIDC client_credentials）：`POST https://tdx.transportdata.tw/auth/realms/TDXConnect/protocol/openid-connect/token`
   form：`grant_type=client_credentials&client_id=..&client_secret=..` → `access_token`（Token 存起來重複用）
