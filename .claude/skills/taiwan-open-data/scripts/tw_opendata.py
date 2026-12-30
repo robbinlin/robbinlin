@@ -34,6 +34,7 @@ def _ctx():
 
 
 def http(url, data=None, headers=None, method=None, timeout=90, retries=3):
+    url = urllib.parse.quote("".join(url.split()), safe=":/?&=%#;,+@$!~*()'[]")  # 中文、空白網址
     h = {"User-Agent": UA, "Accept": "*/*"}
     h.update(headers or {})
     if isinstance(data, (dict, list)):
